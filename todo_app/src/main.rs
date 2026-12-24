@@ -38,14 +38,22 @@ fn main() {
         }
 
         let mut count: u8 = 1;
+        let mut total_mins_required: usize = 0;
         println!("-------");
         println!("Current To-Dos:");
         for i in &todos {
-            println!("{count}. {} ({} mins)", i.task, i.mins_required);
+            let formatted_time = time_formatter(usize::from(i.mins_required));
+            println!("{count}. {} ({} {})", i.task, formatted_time.0, formatted_time.1);
             count+=1;
+            total_mins_required+=usize::from(i.mins_required);
         }
+        println!("Total time required: {total_mins_required} mins");
         println!("-------");
     }
+}
+
+fn time_formatter(to_convert: usize) -> (usize, String) {
+    return (to_convert, "mins".to_string());
 }
 
 fn add_todo(todos: &mut Vec<Todo>, input: &str, time_required: u8) {
