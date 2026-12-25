@@ -1,8 +1,8 @@
-use std::{io, println};
+use std::{io, print, println};
 
 struct Todo {
     task: String,
-    mins_required: u8
+    mins_required: usize
 }
 
 fn main() {
@@ -32,20 +32,37 @@ fn main() {
                 io::stdin()
                     .read_line(&mut mins_required)
                     .expect("err");
-                let mins_required: u8 = mins_required.trim().parse().unwrap_or(0);
+                let mins_required: usize = mins_required.trim().parse().unwrap_or(0);
                 add_todo(&mut todos, input, mins_required);
             }
         }
 
         let mut count: u8 = 1;
         let mut total_mins_required: usize = 0;
+        let mut max_min_time: (usize, usize) = (usize::MIN, usize::MAX);
+
+        for i in &todos {
+            if i.mins_required < max_min_time.1 {
+                max_min_time.1 = i.mins_required;
+            } else if  i.mins_required > max_min_time.0 {
+                max_min_time.0 = i.mins_required;
+            }
+        }
+
         println!("-------");
+        println!("{:?}", max_min_time);
         println!("Current To-Dos:");
         for i in &todos {
-            let formatted_time = time_formatter(usize::from(i.mins_required));
-            println!("{count}. {} ({} {})", i.task, formatted_time.0, formatted_time.1);
+            let formatted_time = time_formatter(i.mins_required);
+            print!("{count}. {} ({} {})", i.task, formatted_time.0, formatted_time.1);
+            match i.mins_required {
+                x if x == max_min_time.0 => println!(" <- Longest"),
+                x if x == max_min_time.1 => println!(" <- Shortest"),
+                _ => println!()
+            };
+
             count+=1;
-            total_mins_required+=usize::from(i.mins_required);
+            total_mins_required+=i.mins_required;
         }
         println!("Total time required: {total_mins_required} mins");
         println!("-------");
@@ -56,7 +73,7 @@ fn time_formatter(to_convert: usize) -> (usize, String) {
     return (to_convert, "mins".to_string());
 }
 
-fn add_todo(todos: &mut Vec<Todo>, input: &str, time_required: u8) {
+fn add_todo(todos: &mut Vec<Todo>, input: &str, time_required: usize) {
     todos.push(Todo { task: input.to_string(), mins_required: time_required });
 }
 
