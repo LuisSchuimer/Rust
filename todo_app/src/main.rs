@@ -1,4 +1,5 @@
-use std::{io, print, println};
+use std::io::{self, BufWriter, Write};
+use std::{fs};
 
 struct Todo {
     task: String,
@@ -7,6 +8,12 @@ struct Todo {
 
 fn main() {
     let mut todos:Vec<Todo> = Vec::new();
+
+    match load_todos(&mut todos, "todos.txt") {
+        Ok(_) => println!("Loaded todos from file"),
+        Err(_) => todos = Vec::new()
+    }
+
     let mut running: bool = true;
 
     while running {
@@ -75,6 +82,27 @@ fn time_formatter(to_convert: usize) -> (usize, String) {
 
 fn add_todo(todos: &mut Vec<Todo>, input: &str, time_required: usize) {
     todos.push(Todo { task: input.to_string(), mins_required: time_required });
+}
+
+fn load_todos(todos: &mut Vec<Todo>, path: &str) -> io::Result<()>{
+    let contents = fs::read_to_string(path)?;
+    for todo in contents.lines() {
+        let attributes: Vec<&str> = todo.split(";").collect();
+        todos.push(
+            Todo { 
+                task: attributes[0].to_string(), 
+                mins_required: attributes[1].parse().unwrap_or(0) 
+            }
+        );
+    }
+
+    Ok(())
+}
+
+fn save_todos(todos: Vec<Todo>, path: &str) -> io::Result<()> {
+    
+
+    Ok(())
 }
 
 fn delete_todo(todos: &mut Vec<Todo>, index: usize) {
