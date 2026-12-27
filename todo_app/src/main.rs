@@ -35,7 +35,7 @@ fn main() {
         println!("Current To-Dos:");
         for i in &todos {
             let formatted_time = time_formatter(i.mins_required);
-            print!("{count}. {} ({} {})", i.task, formatted_time.0, formatted_time.1);
+            print!("{count}. {} ({:.1} {})", i.task, formatted_time.0, formatted_time.1);
             match i.mins_required {
                 x if x == max_min_time.0 => println!(" <- Longest"),
                 x if x == max_min_time.1 => println!(" <- Shortest"),
@@ -45,7 +45,8 @@ fn main() {
             count+=1;
             total_mins_required+=i.mins_required;
         }
-        println!("Total time required: {total_mins_required} mins");
+        let formatted_time = time_formatter(total_mins_required);
+        println!("Total time required: {:.1} {}", formatted_time.0, formatted_time.1);
         println!("-------");
 
         match save_todos(&todos, TODO_FILE) {
@@ -84,8 +85,15 @@ fn main() {
     }
 }
 
-fn time_formatter(to_convert: usize) -> (usize, String) {
-    return (to_convert, "mins".to_string());
+fn time_formatter(to_convert: usize) -> (f32, String) {
+    let mut converted: (f32, String) = (to_convert as f32, "min/s".to_string());
+    if to_convert >= 60 { // Convert to hours
+        converted = (converted.0 / 60.0, "hour/s".to_string());
+    } 
+    if converted.0 >= 24.0 { // Convert from hours to days
+        converted = (converted.0 / 24.0, "day/s".to_string());
+    }
+    return converted;
 }
 
 fn add_todo(todos: &mut Vec<Todo>, input: &str, time_required: usize) {
